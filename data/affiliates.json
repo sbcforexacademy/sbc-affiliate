@@ -1,0 +1,41 @@
+[
+  {
+    "id": 1,
+    "referralCode": "AHMEDBFA-001",
+    "name": "Ahmed Khan",
+    "whatsapp": "03001234567",
+    "city": "Lahore",
+    "experience": "Haan",
+    "network": "100-500",
+    "goal": "PKR 20k",
+    "forex": "Thora sa",
+    "comment": "",
+    "submittedAt": "2026-07-26T12:39:11.919Z"
+  },
+  {
+    "id": 2,
+    "referralCode": "ALIBFA-002",
+    "name": "Ali Raza",
+    "whatsapp": "03111111111",
+    "city": "Karachi",
+    "experience": "Nahi",
+    "network": "500-1000",
+    "goal": "PKR 50k",
+    "forex": "Bilkul nahi",
+    "comment": "",
+    "submittedAt": "2026-07-26T12:39:11.936Z"
+  },
+  {
+    "id": 3,
+    "referralCode": "GHAFOORBFA-003",
+    "name": "Ghafoor Malik",
+    "whatsapp": "03221234567",
+    "city": "Islamabad",
+    "experience": "Haan",
+    "network": "1000+",
+    "goal": "PKR 1lac+",
+    "forex": "Kafi ilm hai",
+    "comment": "",
+    "submittedAt": "2026-07-26T12:39:11.948Z"
+  }
+]

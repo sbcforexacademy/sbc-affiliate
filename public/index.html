@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SBC Bot Affiliate — Application</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0D1B2A;--navy2:#1A2F45;--gold:#F4A261;
+  --bg:#EEF2F6;--surf:#FFFFFF;--surf2:#F4F7FA;
+  --txt:#1A2F45;--txt2:#5A6E7F;--txt3:#8BAABF;
+  --bdr:#D0DCE8;--bdr2:#B0C4D6;
+  --err:#C0392B;--rad:5px;--tr:150ms ease;
+}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
+
+.hd{background:var(--navy);padding:34px 24px 26px;text-align:center;position:relative;overflow:hidden}
+.hd::before{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(244,162,97,.07);pointer-events:none}
+.hd-badge{display:inline-flex;align-items:center;gap:10px;margin-bottom:16px;position:relative;z-index:1}
+.hd-sbc{background:var(--gold);color:var(--navy);font-weight:800;font-size:17px;padding:5px 13px}
+.hd-name{color:rgba(255,255,255,.6);font-size:12px;letter-spacing:2.5px;text-transform:uppercase;font-weight:500}
+.hd h1{color:#fff;font-size:clamp(18px,3.5vw,25px);font-weight:700;letter-spacing:-.3px;margin-bottom:7px;position:relative;z-index:1;text-wrap:balance}
+.hd h1 em{color:var(--gold);font-style:normal}
+.hd p{color:rgba(255,255,255,.45);font-size:13px;position:relative;z-index:1}
+
+.bbar{background:var(--gold);display:flex;justify-content:center;flex-wrap:wrap}
+.bitem{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--navy);padding:9px 16px;border-right:1px solid rgba(13,27,42,.15)}
+.bitem:last-child{border-right:none}
+.bdot{width:5px;height:5px;border-radius:50%;background:var(--navy);opacity:.4;flex-shrink:0}
+
+.wrap{max-width:620px;margin:0 auto;padding:26px 14px 60px}
+
+.prog{display:flex;align-items:center;margin-bottom:22px}
+.prog-step{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;position:relative}
+.prog-step::after{content:'';position:absolute;left:50%;top:13px;width:100%;height:2px;background:var(--bdr);z-index:0}
+.prog-step:last-child::after{display:none}
+.prog-dot{width:26px;height:26px;border-radius:50%;background:var(--surf);border:2px solid var(--bdr);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--txt3);z-index:1;position:relative;transition:all var(--tr)}
+.prog-dot.done{background:var(--navy);border-color:var(--navy);color:var(--gold)}
+.prog-dot.active{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.prog-lbl{font-size:10px;color:var(--txt3);font-weight:500;white-space:nowrap}
+
+.card{background:var(--surf);border-left:3px solid var(--bdr2);margin-bottom:10px;padding:20px 20px 20px 22px;transition:border-color var(--tr),box-shadow var(--tr)}
+.card:focus-within{border-left-color:var(--gold);box-shadow:0 2px 12px rgba(13,27,42,.08)}
+.card.err{border-left-color:var(--err)}
+.q-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.q-num{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--navy);color:var(--gold);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.q-lbl{font-size:15px;font-weight:600;color:var(--txt);line-height:1.4}
+.q-sub{font-size:12px;color:var(--txt2);margin-top:2px;font-weight:400}
+.req{color:var(--err);margin-left:2px}
+
+input[type=text],input[type=tel],select,textarea{
+  width:100%;background:var(--surf2);border:1.5px solid var(--bdr);border-radius:var(--rad);
+  color:var(--txt);font-family:inherit;font-size:14.5px;padding:10px 13px;outline:none;
+  transition:border-color var(--tr),box-shadow var(--tr);-webkit-appearance:none;appearance:none
+}
+input[type=text]:focus,input[type=tel]:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,162,97,.14)}
+.card.err input,.card.err select,.card.err textarea{border-color:var(--err)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%235A6E7F' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:36px;cursor:pointer}
+textarea{resize:vertical;min-height:80px}
+.err-msg{font-size:12px;color:var(--err);margin-top:5px;display:none}
+.card.err .err-msg{display:block}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips input[type=radio]{position:absolute;opacity:0;width:0;height:0}
+.chips label{display:inline-flex;align-items:center;padding:7px 14px;border:1.5px solid var(--bdr);border-radius:40px;font-size:13.5px;font-weight:500;color:var(--txt2);cursor:pointer;transition:all var(--tr);background:var(--surf2);user-select:none}
+.chips label:hover{border-color:var(--gold);color:var(--txt)}
+.chips input[type=radio]:checked+label{background:var(--navy);border-color:var(--navy);color:var(--gold);font-weight:600}
+
+.agree-box{background:var(--surf2);border:1.5px solid var(--bdr);border-radius:var(--rad);padding:15px 17px;margin-bottom:18px;display:flex;gap:12px;align-items:flex-start}
+.agree-box.err-ag{border-color:var(--err)}
+.agree-box input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin-top:2px;accent-color:var(--navy);cursor:pointer}
+.agree-txt{font-size:13px;color:var(--txt2);line-height:1.65}
+.agree-txt strong{color:var(--txt)}
+
+.sub-btn{width:100%;background:var(--navy);color:var(--gold);border:none;border-radius:var(--rad);font-family:inherit;font-size:15.5px;font-weight:700;letter-spacing:.3px;padding:14px 24px;cursor:pointer;transition:background var(--tr),transform var(--tr)}
+.sub-btn:hover{background:var(--navy2);transform:translateY(-1px)}
+.sub-btn:active{transform:translateY(0)}
+.sub-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ── SUCCESS SCREEN ── */
+.success{display:none;padding:40px 20px 60px;animation:rise 380ms ease}
+.success.show{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.sc-check{width:68px;height:68px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.sc-check svg{width:30px;height:30px}
+.success h2{text-align:center;font-size:21px;font-weight:700;color:var(--txt);margin-bottom:6px}
+.success .sub-msg{text-align:center;color:var(--txt2);font-size:13.5px;margin-bottom:28px}
+
+/* Referral code card — the hero of the success screen */
+.ref-card{background:var(--navy);border-radius:8px;padding:28px 24px;text-align:center;max-width:400px;margin:0 auto 24px;position:relative;overflow:hidden}
+.ref-card::before{content:'';position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(244,162,97,.08)}
+.ref-card::after{content:'';position:absolute;left:-20px;bottom:-20px;width:100px;height:100px;border-radius:50%;background:rgba(244,162,97,.05)}
+.ref-label{font-size:11px;color:rgba(255,255,255,.45);letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:10px;position:relative;z-index:1}
+.ref-code{font-size:clamp(22px,5vw,32px);font-weight:800;color:var(--gold);letter-spacing:1px;font-family:ui-monospace,'Cascadia Code','Courier New',monospace;position:relative;z-index:1;margin-bottom:14px;word-break:break-all}
+.copy-btn{display:inline-flex;align-items:center;gap:7px;background:rgba(244,162,97,.12);border:1px solid rgba(244,162,97,.3);color:var(--gold);border-radius:4px;font-family:inherit;font-size:13px;font-weight:600;padding:7px 16px;cursor:pointer;transition:background var(--tr);position:relative;z-index:1}
+.copy-btn:hover{background:rgba(244,162,97,.22)}
+.copy-btn.copied{background:rgba(244,162,97,.3);color:#fff}
+
+.next-steps{background:var(--surf);border-left:3px solid var(--gold);padding:16px 20px;max-width:400px;margin:0 auto}
+.ns-title{font-size:12px;font-weight:700;color:var(--txt3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+.ns-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.ns-row:last-child{margin-bottom:0}
+.ns-num{width:20px;height:20px;border-radius:50%;background:var(--navy);color:var(--gold);font-size:10px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+.ns-row span{font-size:13.5px;color:var(--txt2)}
+
+.foot{text-align:center;padding:0 16px 36px;color:var(--txt3);font-size:11.5px;line-height:1.9}
+.admin-link{display:block;text-align:center;margin-bottom:6px}
+.admin-link a{font-size:12px;color:var(--txt3);text-decoration:none;border-bottom:1px solid var(--bdr)}
+.admin-link a:hover{color:var(--gold)}
+
+@media(max-width:460px){.bitem{padding:8px 11px;font-size:11.5px}.wrap{padding:18px 10px 48px}.card{padding:17px 15px 17px 17px}.chips label{padding:7px 12px;font-size:13px}}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="hd-badge">
+    <div class="hd-sbc">SBC</div>
+    <div class="hd-name">Forex Academy</div>
+  </div>
+  <h1>Bot Affiliate Program<br><em>Application Form</em></h1>
+  <p>Form fill karein — 24 ghante mein reply milega</p>
+</header>
+
+<div class="bbar">
+  <div class="bitem"><div class="bdot"></div>PKR 5,000 per sale</div>
+  <div class="bitem"><div class="bdot"></div>Free marketing kit</div>
+  <div class="bitem"><div class="bdot"></div>Full training included</div>
+  <div class="bitem"><div class="bdot"></div>24hr commission</div>
+</div>
+
+<div class="wrap">
+
+  <div class="prog">
+    <div class="prog-step"><div class="prog-dot active" id="pd1">1</div><div class="prog-lbl">Info</div></div>
+    <div class="prog-step"><div class="prog-dot" id="pd2">2</div><div class="prog-lbl">Network</div></div>
+    <div class="prog-step"><div class="prog-dot" id="pd3">3</div><div class="prog-lbl">Goals</div></div>
+    <div class="prog-step"><div class="prog-dot" id="pd4">4</div><div class="prog-lbl">Done</div></div>
+  </div>
+
+  <form id="af" novalidate>
+
+    <div class="card" id="c1">
+      <div class="q-row"><div class="q-num">1</div><div><div class="q-lbl">Poora naam<span class="req">*</span></div><div class="q-sub">Isi naam se aapka referral code banega</div></div></div>
+      <input type="text" id="f1" placeholder="Misal: Ahmed Khan" autocomplete="name">
+      <div class="err-msg">Naam zaroori hai (kam az kam 2 huroof)</div>
+    </div>
+
+    <div class="card" id="c2">
+      <div class="q-row"><div class="q-num">2</div><div><div class="q-lbl">WhatsApp number<span class="req">*</span></div><div class="q-sub">Is number par aapka referral code bheja jayega</div></div></div>
+      <input type="tel" id="f2" placeholder="Misal: 03001234567" autocomplete="tel">
+      <div class="err-msg">Valid WhatsApp number daalen (10–13 digits)</div>
+    </div>
+
+    <div class="card" id="c3">
+      <div class="q-row"><div class="q-num">3</div><div><div class="q-lbl">Shehar<span class="req">*</span></div></div></div>
+      <select id="f3">
+        <option value="">— Select karein —</option>
+        <option>Lahore</option><option>Karachi</option><option>Islamabad</option>
+        <option>Rawalpindi</option><option>Faisalabad</option><option>Multan</option>
+        <option>Peshawar</option><option>Quetta</option><option>Sialkot</option>
+        <option>Gujranwala</option><option>Bahawalpur</option><option>Daska</option>
+        <option>Other</option>
+      </select>
+      <div class="err-msg">Please shehar select karein</div>
+    </div>
+
+    <div class="card" id="c4">
+      <div class="q-row"><div class="q-num">4</div><div><div class="q-lbl">Pehle koi product sell ya refer kiya hai?<span class="req">*</span></div><div class="q-sub">Online ya offline — koi bhi experience</div></div></div>
+      <div class="chips">
+        <input type="radio" name="exp" id="e1" value="Haan — pehle kiya hai"><label for="e1">Haan — kiya hai</label>
+        <input type="radio" name="exp" id="e2" value="Nahi — pehli baar"><label for="e2">Nahi — pehli baar</label>
+      </div>
+      <div class="err-msg">Please ek option chunein</div>
+    </div>
+
+    <div class="card" id="c5">
+      <div class="q-row"><div class="q-num">5</div><div><div class="q-lbl">WhatsApp + social media network mein kitne log hain?<span class="req">*</span></div><div class="q-sub">Sab platforms milake andaza</div></div></div>
+      <div class="chips">
+        <input type="radio" name="net" id="n1" value="100 se kam"><label for="n1">100 se kam</label>
+        <input type="radio" name="net" id="n2" value="100 – 500"><label for="n2">100 – 500</label>
+        <input type="radio" name="net" id="n3" value="500 – 1,000"><label for="n3">500 – 1,000</label>
+        <input type="radio" name="net" id="n4" value="1,000 – 5,000"><label for="n4">1,000 – 5,000</label>
+        <input type="radio" name="net" id="n5" value="5,000+"><label for="n5">5,000+</label>
+      </div>
+      <div class="err-msg">Please ek option chunein</div>
+    </div>
+
+    <div class="card" id="c6">
+      <div class="q-row"><div class="q-num">6</div><div><div class="q-lbl">Is mahine kitna earn karna chahte hain?<span class="req">*</span></div><div class="q-sub">Har sale = PKR 5,000</div></div></div>
+      <div class="chips">
+        <input type="radio" name="goal" id="g1" value="PKR 5,000–20,000"><label for="g1">5k – 20k</label>
+        <input type="radio" name="goal" id="g2" value="PKR 20,000–50,000"><label for="g2">20k – 50k</label>
+        <input type="radio" name="goal" id="g3" value="PKR 50,000–1,00,000"><label for="g3">50k – 1 lac</label>
+        <input type="radio" name="goal" id="g4" value="PKR 1,00,000+"><label for="g4">1 lac+</label>
+      </div>
+      <div class="err-msg">Please target select karein</div>
+    </div>
+
+    <div class="card" id="c7">
+      <div class="q-row"><div class="q-num">7</div><div><div class="q-lbl">Forex trading ka kitna ilm hai?<span class="req">*</span></div><div class="q-sub">Koi bhi level theek hai — training hum denge</div></div></div>
+      <div class="chips">
+        <input type="radio" name="fx" id="fx1" value="Kafi ilm hai"><label for="fx1">Kafi ilm hai</label>
+        <input type="radio" name="fx" id="fx2" value="Thora sa pata hai"><label for="fx2">Thora sa</label>
+        <input type="radio" name="fx" id="fx3" value="Bilkul nahi"><label for="fx3">Bilkul nahi</label>
+      </div>
+      <div class="err-msg">Please ek option chunein</div>
+    </div>
+
+    <div class="card" id="c8">
+      <div class="q-row"><div class="q-num">8</div><div><div class="q-lbl">Koi sawal ya comment? <span style="color:var(--txt3);font-weight:400">(Optional)</span></div></div></div>
+      <textarea id="f8" placeholder="Yahan likhein..."></textarea>
+    </div>
+
+    <div class="agree-box" id="ag">
+      <input type="checkbox" id="agree">
+      <div class="agree-txt">
+        <strong>Main agree karta/karti hun:</strong> SBC Forex Academy ke affiliate rules follow karunga/karungi. Clients ko guaranteed profit ka wada nahi karunga/karungi. Trading mein risk hota hai — ye baat har client ko bataunga/bataungi.
+      </div>
+    </div>
+
+    <div id="api-err" style="display:none;color:var(--err);font-size:13px;margin-bottom:14px;padding:10px 14px;background:#FDECEC;border-radius:4px;"></div>
+
+    <button type="submit" class="sub-btn" id="sb">Application bhejein &rarr;</button>
+  </form>
+
+  <!-- SUCCESS -->
+  <div class="success" id="sc">
+    <div class="sc-check">
+      <svg viewBox="0 0 30 30" fill="none"><path d="M6 15l6 6 12-13" stroke="#F4A261" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h2>Application mili &mdash; JazakAllah!</h2>
+    <p class="sub-msg">Yeh aapka unique referral code hai — isse sambhal kar rakhein</p>
+
+    <div class="ref-card">
+      <div class="ref-label">Aapka Referral Code</div>
+      <div class="ref-code" id="ref-display">—</div>
+      <button class="copy-btn" onclick="copyCode()" id="copy-btn">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M11 5V3.5A1.5 1.5 0 009.5 2h-6A1.5 1.5 0 002 3.5v6A1.5 1.5 0 003.5 11H5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Code copy karein
+      </button>
+    </div>
+
+    <div class="next-steps">
+      <div class="ns-title">Agle steps</div>
+      <div class="ns-row"><div class="ns-num">1</div><span>SBC team 24 ghante mein aapko WhatsApp karegi</span></div>
+      <div class="ns-row"><div class="ns-num">2</div><span>Marketing kit aur training material milega</span></div>
+      <div class="ns-row"><div class="ns-num">3</div><span>Apna referral code share karein — har sale par PKR 5,000</span></div>
+      <div class="ns-row"><div class="ns-num">4</div><span>Commission 24 ghante ke andar aapke account mein</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="admin-link"><a href="admin.html">Admin Panel &rarr;</a></div>
+<div class="foot">
+  SBC Forex Academy &middot; sbcforexacademy@gmail.com &middot; Bilal Forex Academy<br>
+  Trading mein risk hota hai — past performance future results ki guarantee nahi
+</div>
+
+<script>
+let cur = 0;
+const progIds = ['pd1','pd2','pd3','pd4'];
+
+function setProg(n){
+  cur = n;
+  progIds.forEach((id,i)=>{
+    const d = document.getElementById(id);
+    d.classList.toggle('done', i < n);
+    d.classList.toggle('active', i === n);
+  });
+}
+
+function chk(id, type){
+  const c = document.getElementById('c'+id);
+  let ok = false;
+  if(type==='text'){ ok = document.getElementById('f'+id).value.trim().length >= 2; }
+  else if(type==='tel'){ const v=document.getElementById('f'+id).value.replace(/\D/g,''); ok=v.length>=10&&v.length<=13; }
+  else if(type==='sel'){ ok = document.getElementById('f'+id).value !== ''; }
+  else if(type==='radio'){ ok = !!document.querySelector(`input[name="${id}"]:checked`); }
+  c.classList.toggle('err', !ok);
+  return ok;
+}
+
+document.getElementById('af').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v1=chk(1,'text'), v2=chk(2,'tel'), v3=chk(3,'sel');
+  const r4=chk('exp','radio'), r5=chk('net','radio'), r6=chk('goal','radio'), r7=chk('fx','radio');
+  const agreed = document.getElementById('agree').checked;
+  document.getElementById('ag').classList.toggle('err-ag', !agreed);
+
+  if(!v1||!v2||!v3||!r4||!r5||!r6||!r7||!agreed){
+    const first = document.querySelector('.card.err, .agree-box.err-ag');
+    if(first) first.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  const sb = document.getElementById('sb');
+  sb.disabled = true;
+  sb.textContent = 'Bhej rahe hain…';
+  document.getElementById('api-err').style.display = 'none';
+
+  const payload = {
+    name:       document.getElementById('f1').value.trim(),
+    whatsapp:   document.getElementById('f2').value.trim(),
+    city:       document.getElementById('f3').value,
+    experience: document.querySelector('input[name="exp"]:checked')?.value || '',
+    network:    document.querySelector('input[name="net"]:checked')?.value || '',
+    goal:       document.querySelector('input[name="goal"]:checked')?.value || '',
+    forex:      document.querySelector('input[name="fx"]:checked')?.value || '',
+    comment:    document.getElementById('f8').value.trim()
+  };
+
+  try {
+    const res = await fetch('/api/apply', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || 'Server error');
+
+    setProg(3);
+    document.getElementById('ref-display').textContent = data.referralCode;
+    document.getElementById('af').style.display = 'none';
+    document.getElementById('sc').classList.add('show');
+    document.getElementById('sc').scrollIntoView({behavior:'smooth', block:'start'});
+  } catch(err) {
+    sb.disabled = false;
+    sb.textContent = 'Application bhejein →';
+    const errEl = document.getElementById('api-err');
+    errEl.textContent = 'Error: ' + err.message + ' — server check karein.';
+    errEl.style.display = 'block';
+  }
+});
+
+document.querySelectorAll('input,select,textarea').forEach(el=>{
+  el.addEventListener('change', ()=> el.closest('.card')?.classList.remove('err'));
+  el.addEventListener('input',  ()=> el.closest('.card')?.classList.remove('err'));
+});
+document.getElementById('agree').addEventListener('change', ()=>
+  document.getElementById('ag').classList.remove('err-ag'));
+
+const scrollCards = ['c1','c5','c6'].map(id=>document.getElementById(id));
+window.addEventListener('scroll', ()=>{
+  const y = window.scrollY + window.innerHeight/2;
+  let nc = 0;
+  scrollCards.forEach((c,i)=>{ if(c&&c.getBoundingClientRect().top+window.scrollY < y) nc=i+1; });
+  if(nc!==cur && nc<=2) setProg(nc);
+}, {passive:true});
+
+function copyCode(){
+  const code = document.getElementById('ref-display').textContent;
+  navigator.clipboard.writeText(code).then(()=>{
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.innerHTML='<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M11 5V3.5A1.5 1.5 0 009.5 2h-6A1.5 1.5 0 002 3.5v6A1.5 1.5 0 003.5 11H5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Code copy karein'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+</script>
+</body>
+</html>

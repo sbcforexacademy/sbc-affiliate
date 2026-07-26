@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SBC Affiliate — Admin Panel</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0D1B2A;--navy2:#1A2F45;--navy3:#243B55;--gold:#F4A261;--gold-d:#C97A3A;
+  --bg:#EEF2F6;--surf:#fff;--surf2:#F4F7FA;
+  --txt:#1A2F45;--txt2:#5A6E7F;--txt3:#8BAABF;
+  --bdr:#D0DCE8;--err:#C0392B;--green:#1B6B3A;--green-bg:#E6F4EC;
+  --tr:150ms ease;
+}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.5;min-height:100vh}
+
+/* ── topbar ── */
+.topbar{background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:54px}
+.tb-logo{display:flex;align-items:center;gap:10px}
+.tb-sbc{background:var(--gold);color:var(--navy);font-weight:800;font-size:14px;padding:3px 10px}
+.tb-title{color:rgba(255,255,255,.6);font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.tb-right{display:flex;align-items:center;gap:12px}
+.tb-logout{background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.6);border-radius:4px;font-family:inherit;font-size:12px;padding:5px 12px;cursor:pointer;transition:all var(--tr)}
+.tb-logout:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── login screen ── */
+.login-wrap{max-width:360px;margin:80px auto;padding:0 16px}
+.login-card{background:var(--surf);padding:36px 32px}
+.login-logo{text-align:center;margin-bottom:28px}
+.l-sbc{display:inline-block;background:var(--navy);color:var(--gold);font-weight:800;font-size:22px;padding:8px 18px;margin-bottom:10px}
+.login-card h2{font-size:19px;font-weight:700;margin-bottom:4px}
+.login-card p{color:var(--txt2);font-size:13px;margin-bottom:24px}
+.lbl{font-size:12.5px;font-weight:600;color:var(--txt2);display:block;margin-bottom:6px;letter-spacing:.3px}
+.login-card input{width:100%;background:var(--surf2);border:1.5px solid var(--bdr);border-radius:4px;color:var(--txt);font-family:inherit;font-size:14.5px;padding:10px 13px;outline:none;transition:border-color var(--tr)}
+.login-card input:focus{border-color:var(--gold)}
+.login-err{font-size:12.5px;color:var(--err);margin-top:8px;display:none}
+.login-btn{width:100%;margin-top:20px;background:var(--navy);color:var(--gold);border:none;border-radius:4px;font-family:inherit;font-size:15px;font-weight:700;padding:13px;cursor:pointer;transition:background var(--tr)}
+.login-btn:hover{background:var(--navy2)}
+.login-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ── dashboard ── */
+.dash{display:none;padding:24px 20px 60px;max-width:1100px;margin:0 auto}
+.dash.show{display:block}
+
+/* stats strip */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:var(--surf);padding:18px 20px;border-top:3px solid var(--bdr)}
+.stat.gold{border-top-color:var(--gold)}
+.stat.navy{border-top-color:var(--navy)}
+.stat.green{border-top-color:#1B6B3A}
+.stat-val{font-size:28px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums;line-height:1.1;margin-bottom:4px}
+.stat.gold .stat-val{color:var(--gold-d)}
+.stat-lbl{font-size:12px;color:var(--txt3);font-weight:500;letter-spacing:.3px}
+
+/* toolbar */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-wrap{flex:1;min-width:200px;position:relative}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--txt3);pointer-events:none}
+.search-wrap input{width:100%;background:var(--surf);border:1.5px solid var(--bdr);border-radius:4px;color:var(--txt);font-family:inherit;font-size:14px;padding:9px 12px 9px 36px;outline:none;transition:border-color var(--tr)}
+.search-wrap input:focus{border-color:var(--gold)}
+.filter-sel{background:var(--surf);border:1.5px solid var(--bdr);border-radius:4px;color:var(--txt);font-family:inherit;font-size:13.5px;padding:9px 30px 9px 12px;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235A6E7F' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;transition:border-color var(--tr)}
+.filter-sel:focus{border-color:var(--gold)}
+.export-btn{display:flex;align-items:center;gap:6px;background:var(--navy);color:var(--gold);border:none;border-radius:4px;font-family:inherit;font-size:13px;font-weight:600;padding:9px 16px;cursor:pointer;white-space:nowrap;transition:background var(--tr)}
+.export-btn:hover{background:var(--navy2)}
+.export-btn svg{flex-shrink:0}
+
+/* table */
+.tbl-wrap{overflow-x:auto;background:var(--surf)}
+table{width:100%;border-collapse:collapse;min-width:700px}
+thead tr{background:var(--navy)}
+th{color:rgba(255,255,255,.7);font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;padding:11px 14px;text-align:left;white-space:nowrap}
+th:first-child{color:var(--gold)}
+tbody tr{border-bottom:1px solid var(--bdr);transition:background var(--tr)}
+tbody tr:hover{background:var(--surf2)}
+td{padding:11px 14px;font-size:13.5px;color:var(--txt2);vertical-align:middle}
+td.ref{font-family:ui-monospace,'Cascadia Code','Courier New',monospace;font-size:13px;font-weight:700;color:var(--navy);white-space:nowrap}
+td.name{font-weight:600;color:var(--txt)}
+td.date{font-size:12px;color:var(--txt3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.copy-cell{background:none;border:none;cursor:pointer;color:var(--txt3);padding:3px 6px;border-radius:3px;transition:all var(--tr);vertical-align:middle}
+.copy-cell:hover{background:var(--surf2);color:var(--gold)}
+
+.no-data{text-align:center;padding:52px 20px;color:var(--txt3)}
+.no-data svg{margin-bottom:12px;opacity:.4}
+.no-data p{font-size:14px}
+
+.count-row{font-size:12px;color:var(--txt3);margin-bottom:8px;padding:0 2px}
+
+/* ── loading ── */
+.loading{text-align:center;padding:60px;color:var(--txt3);display:none}
+.loading.show{display:block}
+.spin{width:32px;height:32px;border:3px solid var(--bdr);border-top-color:var(--navy);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-logo">
+    <div class="tb-sbc">SBC</div>
+    <div class="tb-title">Admin Panel</div>
+  </div>
+  <div class="tb-right">
+    <span id="tb-user" style="color:rgba(255,255,255,.45);font-size:12px;display:none">Logged in</span>
+    <button class="tb-logout" id="logout-btn" style="display:none" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="l-sbc">SBC</div>
+        <div style="font-size:12px;color:var(--txt3);letter-spacing:1.5px;text-transform:uppercase">Forex Academy</div>
+      </div>
+      <h2>Admin Login</h2>
+      <p>Sirf authorized team members</p>
+      <label class="lbl" for="pw">Password</label>
+      <input type="password" id="pw" placeholder="Password daalen" onkeydown="if(event.key==='Enter')doLogin()">
+      <div class="login-err" id="login-err">Galat password — dobara try karein</div>
+      <button class="login-btn" id="login-btn" onclick="doLogin()">Login &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash" id="dashboard">
+
+  <div class="stats" id="stats-strip">
+    <div class="stat gold"><div class="stat-val" id="s-total">—</div><div class="stat-lbl">Total affiliates</div></div>
+    <div class="stat navy"><div class="stat-val" id="s-today">—</div><div class="stat-lbl">Aaj apply kiya</div></div>
+    <div class="stat green"><div class="stat-val" id="s-city">—</div><div class="stat-lbl">Cities covered</div></div>
+    <div class="stat"><div class="stat-val" id="s-earn" style="font-size:20px">—</div><div class="stat-lbl">Potential (all commissions)</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="M10 10l3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <input type="text" id="search" placeholder="Naam, code, ya number se search karein…" oninput="renderTable()">
+    </div>
+    <select class="filter-sel" id="city-filter" onchange="renderTable()">
+      <option value="">Sab cities</option>
+    </select>
+    <button class="export-btn" onclick="exportCSV()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 6l3 3 3-3M2 10v2a1 1 0 001 1h8a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      CSV Export
+    </button>
+  </div>
+
+  <div class="count-row" id="count-row"></div>
+
+  <div class="loading" id="loading"><div class="spin"></div><p>Data load ho raha hai…</p></div>
+
+  <div class="tbl-wrap" id="tbl-wrap" style="display:none">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Referral Code</th>
+          <th>Naam</th>
+          <th>WhatsApp</th>
+          <th>Shehar</th>
+          <th>Network</th>
+          <th>Goal</th>
+          <th>Forex Ilm</th>
+          <th>Apply Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tbl-body"></tbody>
+    </table>
+    <div class="no-data" id="no-data" style="display:none">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="1.5"/><path d="M14 20h12M20 14v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <p>Koi record nahi mila</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let pw = '';
+let allData = [];
+
+async function doLogin(){
+  const input = document.getElementById('pw').value.trim();
+  if(!input) return;
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Checking…';
+
+  try {
+    const res = await fetch('/api/admin', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({password: input})
+    });
+    if(res.status === 401){ throw new Error('bad'); }
+    allData = await res.json();
+    pw = input;
+    document.getElementById('login-err').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('logout-btn').style.display = 'block';
+    document.getElementById('tb-user').style.display = 'block';
+    showDash();
+  } catch {
+    document.getElementById('login-err').style.display = 'block';
+    document.getElementById('pw').value = '';
+    document.getElementById('pw').focus();
+  } finally {
+    btn.disabled = false; btn.textContent = 'Login →';
+  }
+}
+
+function logout(){
+  pw = ''; allData = [];
+  document.getElementById('dashboard').classList.remove('show');
+  document.getElementById('login-screen').style.display = 'block';
+  document.getElementById('logout-btn').style.display = 'none';
+  document.getElementById('tb-user').style.display = 'none';
+  document.getElementById('pw').value = '';
+}
+
+function showDash(){
+  const dash = document.getElementById('dashboard');
+  dash.classList.add('show');
+
+  // stats
+  const cities = [...new Set(allData.map(a=>a.city))];
+  document.getElementById('s-total').textContent = allData.length;
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('s-today').textContent = allData.filter(a=>a.submittedAt.startsWith(today)).length;
+  document.getElementById('s-city').textContent = cities.length;
+  document.getElementById('s-earn').textContent = 'PKR ' + (allData.length * 5000).toLocaleString('en-PK');
+
+  // city filter
+  const cf = document.getElementById('city-filter');
+  cities.sort().forEach(c=>{
+    const o = document.createElement('option'); o.value=c; o.textContent=c; cf.appendChild(o);
+  });
+
+  document.getElementById('loading').classList.remove('show');
+  document.getElementById('tbl-wrap').style.display = 'block';
+  renderTable();
+
+  // auto-refresh every 30s
+  setInterval(async ()=>{
+    try {
+      const res = await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
+      if(res.ok){ allData = await res.json(); renderTable(); updateStats(); }
+    } catch{}
+  }, 30000);
+}
+
+function updateStats(){
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('s-total').textContent = allData.length;
+  document.getElementById('s-today').textContent = allData.filter(a=>a.submittedAt.startsWith(today)).length;
+  document.getElementById('s-earn').textContent = 'PKR ' + (allData.length * 5000).toLocaleString('en-PK');
+}
+
+function renderTable(){
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const city = document.getElementById('city-filter').value;
+
+  let rows = allData.filter(a=>{
+    const matchQ = !q || a.name.toLowerCase().includes(q) || a.referralCode.toLowerCase().includes(q) || a.whatsapp.includes(q);
+    const matchCity = !city || a.city === city;
+    return matchQ && matchCity;
+  });
+
+  document.getElementById('count-row').textContent = `${rows.length} / ${allData.length} records`;
+
+  const tbody = document.getElementById('tbl-body');
+  if(rows.length === 0){
+    tbody.innerHTML = '';
+    document.getElementById('no-data').style.display = 'block';
+    return;
+  }
+  document.getElementById('no-data').style.display = 'none';
+
+  tbody.innerHTML = rows.map((a,i)=>`
+    <tr>
+      <td style="color:var(--txt3);font-variant-numeric:tabular-nums">${a.id}</td>
+      <td class="ref">${a.referralCode}</td>
+      <td class="name">${esc(a.name)}</td>
+      <td>${esc(a.whatsapp)}</td>
+      <td>${esc(a.city)}</td>
+      <td style="font-size:12.5px">${esc(a.network||'—')}</td>
+      <td style="font-size:12.5px">${esc(a.goal||'—')}</td>
+      <td style="font-size:12.5px">${esc(a.forex||'—')}</td>
+      <td class="date">${fmtDate(a.submittedAt)}</td>
+      <td><button class="copy-cell" title="Code copy karein" onclick="copyRef('${a.referralCode}',this)">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M11 5V3.5A1.5 1.5 0 009.5 2h-6A1.5 1.5 0 002 3.5v6A1.5 1.5 0 003.5 11H5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button></td>
+    </tr>
+  `).join('');
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function fmtDate(iso){
+  if(!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-PK',{day:'2-digit',month:'short',year:'numeric'}) + ' ' +
+         d.toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
+}
+
+function copyRef(code, btn){
+  navigator.clipboard.writeText(code).then(()=>{
+    btn.style.color='var(--gold)';
+    setTimeout(()=>btn.style.color='',1500);
+  });
+}
+
+function exportCSV(){
+  if(!allData.length){ alert('Koi data nahi hai'); return; }
+  const cols = ['ID','Referral Code','Naam','WhatsApp','Shehar','Experience','Network','Goal','Forex Ilm','Comment','Apply Date'];
+  const rows = allData.map(a=>[
+    a.id, a.referralCode, a.name, a.whatsapp, a.city,
+    a.experience, a.network, a.goal, a.forex, a.comment,
+    new Date(a.submittedAt).toLocaleString('en-PK')
+  ].map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(','));
+  const csv = [cols.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url;
+  a.download = 'SBC_Affiliates_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
