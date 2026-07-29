@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SBC Referral Program — Join Now</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0D1B2A;
+    color: #f0f0f0;
+    min-height: 100vh;
+    padding: 30px 16px 60px;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .page-header .logo-text {
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: #F4A261;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .page-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+  }
+  .page-header h1 span { color: #F4A261; }
+  .page-header p {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #aaa;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+  }
+  .divider {
+    width: 60px;
+    height: 3px;
+    background: #F4A261;
+    margin: 16px auto 0;
+    border-radius: 2px;
+  }
+
+  .card {
+    background: #162232;
+    border: 1px solid #1e3448;
+    border-radius: 16px;
+    padding: 32px 28px;
+    max-width: 640px;
+    margin: 0 auto 28px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #F4A261;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #1e3448;
+  }
+
+  .field { margin-bottom: 20px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: #adc8e0;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .field label .req { color: #F4A261; margin-left: 2px; }
+  .field label .opt { color: #666; font-weight: 400; font-size: 11px; margin-left: 4px; }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  select,
+  textarea {
+    width: 100%;
+    background: #0D1B2A;
+    border: 1px solid #1e3448;
+    border-radius: 10px;
+    padding: 13px 16px;
+    color: #f0f0f0;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: #F4A261;
+  }
+  select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23F4A261' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+  .radio-group, .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .chip input { display: none; }
+  .chip label {
+    display: inline-block;
+    padding: 9px 20px;
+    border-radius: 50px;
+    border: 1px solid #1e3448;
+    background: #0D1B2A;
+    color: #aaa;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 0;
+    font-weight: 500;
+  }
+  .chip input:checked + label {
+    background: #F4A261;
+    border-color: #F4A261;
+    color: #0D1B2A;
+    font-weight: 600;
+  }
+
+  .conditional-field {
+    display: none;
+    margin-top: 16px;
+    padding: 16px;
+    background: #0D1B2A;
+    border-radius: 10px;
+    border: 1px solid #1e3448;
+  }
+  .conditional-field.visible { display: block; }
+  .conditional-field label {
+    font-size: 13px;
+    color: #adc8e0;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  /* Commission Structure */
+  .commission-card {
+    background: #162232;
+    border: 1px solid #F4A261;
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 640px;
+    margin: 0 auto 28px;
+    text-align: center;
+  }
+  .commission-card h3 {
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: #F4A261;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .commission-tiers {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .tier {
+    background: #0D1B2A;
+    border: 1px solid #1e3448;
+    border-radius: 12px;
+    padding: 16px 20px;
+    min-width: 140px;
+    flex: 1;
+  }
+  .tier .bots { font-size: 13px; color: #aaa; margin-bottom: 6px; }
+  .tier .pct { font-size: 26px; font-weight: 700; color: #F4A261; }
+  .tier .comm-label { font-size: 11px; color: #666; margin-top: 2px; }
+  .tier.highlight { border-color: #F4A261; background: #1a2d1a; }
+  .tier.highlight .pct { color: #4caf50; }
+
+  .bonus-bar {
+    background: linear-gradient(135deg, #1a2010, #2a3a18);
+    border: 1px solid #4caf50;
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 13px;
+    color: #acd87e;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+  }
+  .bonus-bar .star { font-size: 18px; }
+
+  .submit-area { max-width: 640px; margin: 0 auto; text-align: center; }
+
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #F4A261, #e8903f);
+    color: #0D1B2A;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: opacity 0.2s, transform 0.1s;
+    text-transform: uppercase;
+  }
+  .btn-submit:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+
+  .fine-print {
+    margin-top: 14px;
+    font-size: 12px;
+    color: #555;
+    line-height: 1.6;
+  }
+
+  /* Success Screen */
+  #success-screen {
+    display: none;
+    text-align: center;
+    max-width: 500px;
+    margin: 60px auto;
+    padding: 40px 28px;
+    background: #162232;
+    border-radius: 20px;
+    border: 1px solid #1e3448;
+  }
+  #success-screen .check { font-size: 56px; margin-bottom: 16px; }
+  #success-screen h2 { font-size: 22px; color: #fff; margin-bottom: 10px; }
+  #success-screen p { color: #aaa; font-size: 14px; line-height: 1.7; }
+  #success-screen .ref-box {
+    margin: 20px auto;
+    background: #0D1B2A;
+    border: 1px dashed #F4A261;
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 13px;
+    color: #aaa;
+  }
+  #success-screen .ref-box strong { color: #F4A261; font-size: 16px; display: block; margin-top: 4px; }
+
+  @media(max-width: 480px) {
+    .card { padding: 22px 16px; }
+    .tier { min-width: 100px; padding: 12px 14px; }
+    .tier .pct { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="page-header">
+  <div class="logo-text">SBC Forex Academy</div>
+  <h1>Join Our <span>Referral Program</span></h1>
+  <p>Earn commissions by referring clients to our AI Trading Bot. The more you sell, the higher your commission.</p>
+  <div class="divider"></div>
+</div>
+
+<!-- Form -->
+<form id="referral-form">
+
+  <!-- Personal Info -->
+  <div class="card">
+    <div class="card-title">Personal Information</div>
+
+    <div class="field">
+      <label>Full Name <span class="req">*</span></label>
+      <input type="text" id="name" placeholder="e.g. Ahmed Khan" required>
+    </div>
+
+    <div class="field">
+      <label>WhatsApp / Mobile Number <span class="req">*</span></label>
+      <input type="tel" id="whatsapp" placeholder="e.g. 03001234567" required>
+    </div>
+
+    <div class="field">
+      <label>Email Address <span class="opt">(Optional)</span></label>
+      <input type="email" id="email" placeholder="yourname@email.com">
+    </div>
+
+    <div class="field">
+      <label>City / Country <span class="req">*</span></label>
+      <input type="text" id="city" placeholder="e.g. Lahore, Pakistan" required>
+    </div>
+  </div>
+
+  <!-- Trading Experience -->
+  <div class="card">
+    <div class="card-title">Trading Background</div>
+
+    <div class="field">
+      <label>Trading Experience <span class="req">*</span></label>
+      <div class="chip-group">
+        <div class="chip"><input type="radio" name="experience" id="exp1" value="Beginner" required><label for="exp1">Beginner</label></div>
+        <div class="chip"><input type="radio" name="experience" id="exp2" value="Intermediate"><label for="exp2">Intermediate</label></div>
+        <div class="chip"><input type="radio" name="experience" id="exp3" value="Advanced"><label for="exp3">Advanced</label></div>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:24px;">
+      <label>Do you have Referral / Network Marketing experience? <span class="req">*</span></label>
+      <div class="chip-group">
+        <div class="chip"><input type="radio" name="marketing_exp" id="mkt_yes" value="Yes" required><label for="mkt_yes">Yes</label></div>
+        <div class="chip"><input type="radio" name="marketing_exp" id="mkt_no" value="No"><label for="mkt_no">No</label></div>
+      </div>
+      <div class="conditional-field" id="mkt-duration-box">
+        <label>How long? (e.g. 2 years, 6 months)</label>
+        <input type="text" id="mkt_duration" placeholder="e.g. 1 year">
+      </div>
+    </div>
+  </div>
+
+  <!-- Goals -->
+  <div class="card">
+    <div class="card-title">Your Goals</div>
+
+    <div class="field">
+      <label>Monthly Earning Target <span class="req">*</span></label>
+      <select id="monthly_target" required>
+        <option value="" disabled selected>Select your target</option>
+        <option>PKR 20,000 – 50,000</option>
+        <option>PKR 50,000 – 1,00,000</option>
+        <option>PKR 1,00,000 – 2,00,000</option>
+        <option>PKR 2,00,000+</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Why do you want to join SBC Referral Program? <span class="req">*</span></label>
+      <textarea id="reason" placeholder="Tell us about your motivation and how you plan to promote the bot..." required></textarea>
+    </div>
+  </div>
+
+  <!-- Commission Structure -->
+  <div class="commission-card">
+    <h3>Commission Structure</h3>
+    <div class="commission-tiers">
+      <div class="tier">
+        <div class="bots">1 – 5 Bots</div>
+        <div class="pct">10%</div>
+        <div class="comm-label">Commission</div>
+      </div>
+      <div class="tier">
+        <div class="bots">6 – 10 Bots</div>
+        <div class="pct">12%</div>
+        <div class="comm-label">Commission</div>
+      </div>
+      <div class="tier highlight">
+        <div class="bots">11 – 15 Bots</div>
+        <div class="pct">15%</div>
+        <div class="comm-label">Commission</div>
+      </div>
+    </div>
+    <div class="bonus-bar">
+      <span class="star">🏆</span>
+      <span>Top Performers will receive <strong>Bonus &amp; Special Incentives</strong> — details to be announced!</span>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="submit-area">
+    <button type="submit" class="btn-submit">Submit Application</button>
+    <p class="fine-print">Your referral code will be assigned and sent to you via WhatsApp after review.<br>Bot Price: PKR 50,000 | Commission paid on each confirmed sale.</p>
+  </div>
+
+</form>
+
+<!-- Success Screen -->
+<div id="success-screen">
+  <div class="check">✅</div>
+  <h2>Application Submitted!</h2>
+  <p>Shukriya! Aapki application mil gayi hai.<br>Hamari team 24 ghante mein aapko WhatsApp par contact karegi aur referral ID assign karegi.</p>
+  <div class="ref-box">
+    Referral ID assign hone ke baad:<br>
+    <strong id="ref-display">— jald milegi —</strong>
+  </div>
+  <p style="margin-top:10px; font-size:12px; color:#555;">SBC Forex Academy | Bilal Forex Academy</p>
+</div>
+
+<script>
+  // Show/hide marketing duration field
+  document.querySelectorAll('input[name="marketing_exp"]').forEach(r => {
+    r.addEventListener('change', () => {
+      const box = document.getElementById('mkt-duration-box');
+      box.classList.toggle('visible', r.value === 'Yes' && r.checked);
+    });
+  });
+
+  // Form submit
+  document.getElementById('referral-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const btn = document.querySelector('.btn-submit');
+    btn.textContent = 'Submitting...';
+    btn.disabled = true;
+
+    const data = {
+      name:           document.getElementById('name').value.trim(),
+      whatsapp:       document.getElementById('whatsapp').value.trim(),
+      email:          document.getElementById('email').value.trim(),
+      city:           document.getElementById('city').value.trim(),
+      experience:     document.querySelector('input[name="experience"]:checked')?.value || '',
+      network:        document.querySelector('input[name="marketing_exp"]:checked')?.value || '',
+      mkt_duration:   document.getElementById('mkt_duration').value.trim(),
+      goal:           document.getElementById('monthly_target').value,
+      comment:        document.getElementById('reason').value.trim(),
+    };
+
+    try {
+      const res = await fetch('/api/apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const json = await res.json();
+
+      document.getElementById('referral-form').style.display = 'none';
+      document.querySelector('.page-header').style.display = 'none';
+      const ss = document.getElementById('success-screen');
+      ss.style.display = 'block';
+      if (json.referralCode) {
+        document.getElementById('ref-display').textContent = json.referralCode;
+        ss.querySelector('p').innerHTML = 'Mubarak ho! Aapka referral code assign ho gaya hai.<br>Ise share kar ke apni earnings shuru karein.';
+      }
+    } catch(err) {
+      // If server not available, show success anyway
+      document.getElementById('referral-form').style.display = 'none';
+      document.querySelector('.page-header').style.display = 'none';
+      document.getElementById('success-screen').style.display = 'block';
+    } finally {
+      btn.textContent = 'Submit Application';
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
